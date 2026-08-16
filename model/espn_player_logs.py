@@ -26,6 +26,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from adapters.social.base import get_json
+from adapters.odds.espn import ESPN_USER_AGENT
 
 log = logging.getLogger("pipeline.model.players.espn")
 
@@ -170,7 +171,8 @@ class EspnPlayerLogs:
             return cached["players"]
 
         board = get_json(f"{SITE}/{self.league_path}/scoreboard",
-                         params={"dates": date.replace("-", "")})
+                         params={"dates": date.replace("-", "")},
+                         headers={"User-Agent": ESPN_USER_AGENT})
         time.sleep(PACE_SECONDS)
         events = (board or {}).get("events", [])
         players, all_final = {}, bool(events)
@@ -180,7 +182,8 @@ class EspnPlayerLogs:
                 all_final = False
                 continue
             summary = get_json(f"{SITE}/{self.league_path}/summary",
-                               params={"event": ev.get("id")})
+                               params={"event": ev.get("id")},
+                               headers={"User-Agent": ESPN_USER_AGENT})
             time.sleep(PACE_SECONDS)
             for team in (summary or {}).get("boxscore", {}).get("players", []):
                 for grp in team.get("statistics", []):
@@ -223,7 +226,8 @@ class EspnPlayerLogs:
 
         players = {}
         teams_data = get_json(f"{SITE}/{self.league_path}/teams",
-                              params={"limit": 50})
+                              params={"limit": 50},
+                              headers={"User-Agent": ESPN_USER_AGENT})
         time.sleep(PACE_SECONDS)
         try:
             teams = teams_data["sports"][0]["leagues"][0]["teams"]
@@ -234,7 +238,8 @@ class EspnPlayerLogs:
             if not team_id:
                 continue
             roster = get_json(
-                f"{SITE}/{self.league_path}/teams/{team_id}/roster")
+                f"{SITE}/{self.league_path}/teams/{team_id}/roster",
+                headers={"User-Agent": ESPN_USER_AGENT})
             time.sleep(PACE_SECONDS)
             groups = (roster or {}).get("athletes", [])
             # NFL rosters group athletes by position ({items: [...]});
@@ -266,7 +271,8 @@ class EspnPlayerLogs:
             return cached["log"]
 
         data = get_json(f"{WEB}/{self.league_path}/athletes/{pid}/gamelog",
-                        params={"season": self.season})
+                        params={"season": self.season},
+                        headers={"User-Agent": ESPN_USER_AGENT})
         time.sleep(PACE_SECONDS)
         if not data:
             return cached["log"] if cached else []

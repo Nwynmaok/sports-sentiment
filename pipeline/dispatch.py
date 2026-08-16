@@ -95,6 +95,10 @@ def ensure_schedule(sport: str, now: datetime, dry_run=False):
 
     cfg = load_sport(sport)
     slate = espn.fetch_game_data(cfg, date)
+    if slate.get("fetch_failed"):
+        log.error(f"{sport}: schedule not created — ESPN scoreboard fetch "
+                 f"failed; will retry next tick")
+        return None
     times = [parse_game_time(g.get("game_time", ""))
              for g in slate["games"].values()]
     sched = build_schedule(sport, date, times, cfg.raw.get("schedule", {}),

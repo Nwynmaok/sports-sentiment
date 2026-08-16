@@ -20,6 +20,11 @@ log = logging.getLogger("pipeline.odds.espn")
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports"
 
+# ESPN returns 403 for non-standard/branded User-Agent strings but accepts
+# standard library/browser UAs, so override the shared adapters.social.base
+# default just for ESPN requests.
+ESPN_USER_AGENT = "python-requests/2.32.0"
+
 
 def _parse_int(s):
     try:
@@ -37,9 +42,11 @@ def fetch_game_data(sport_cfg, date: str) -> dict:
         return out
 
     data = get_json(f"{BASE}/{league_path}/scoreboard",
-                    params={"dates": date.replace("-", "")})
+                    params={"dates": date.replace("-", "")},
+                    headers={"User-Agent": ESPN_USER_AGENT})
     if not data:
         log.error("ESPN scoreboard fetch failed")
+        out["fetch_failed"] = True
         return out
 
     for ev in data.get("events", []):
@@ -92,7 +99,8 @@ def fetch_scores(sport_cfg, date: str) -> list:
     [{matchup, home, away, home_score, away_score, state}]."""
     league_path = sport_cfg.espn_league_path
     data = get_json(f"{BASE}/{league_path}/scoreboard",
-                    params={"dates": date.replace("-", "")})
+                    params={"dates": date.replace("-", "")},
+                    headers={"User-Agent": ESPN_USER_AGENT})
     if not data:
         return []
     results = []
