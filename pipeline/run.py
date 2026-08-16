@@ -218,6 +218,11 @@ def run(sport: str, date: str, fmt: str, max_queries: int, notify: bool = True,
     # Step 1: odds
     log.info(f"[1/4] Fetching {cfg.display_name} slate for {date}")
     game_data = fetch_odds(cfg, date, data_dir)
+    if game_data.get("fetch_failed"):
+        # A failed fetch must never be persisted or treated as an empty slate.
+        log.error(f"{cfg.display_name}: ESPN scoreboard fetch failed for "
+                 f"{date} — aborting run rather than persisting an empty slate")
+        raise SystemExit(1)
     with open(data_dir / "queries" / f"game_data_{date}.json", "w") as f:
         json.dump(game_data, f, indent=2)
     if not game_data["games"]:
