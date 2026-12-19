@@ -1,7 +1,6 @@
 """
 adapters/social/twitterapi_io.py
-Optional paid Twitter/X source via twitterapi.io (~$0.15/1K tweets).
-Only active when TWITTERAPI_IO_KEY is set; the pipeline runs fine
+Optional paid Twitter/X source. The pipeline runs fine
 without it on Reddit + Bluesky alone.
 
 Used primarily for tracked sharp-account timelines, which are
@@ -16,16 +15,23 @@ from .base import make_post, get_json
 
 log = logging.getLogger("pipeline.social.twitter")
 
-BASE = "https://api.twitterapi.io/twitter"
+PROVIDERS = {
+    "twitterapi": ("https://api.twitterapi.io/twitter", "TWITTERAPI_IO_KEY"),
+    "blipbird": ("https://api.blipbird.com/twitter", "BLIPBIRD_API_KEY"),
+}
 PACE_SECONDS = 1.0
 
 
-def api_key() -> str:
-    return os.environ.get("TWITTERAPI_IO_KEY", "")
+def _connection() -> tuple[str, str]:
+    provider = os.environ.get("X_DATA_PROVIDER", "twitterapi").strip().lower()
+    if provider not in PROVIDERS:
+        return "", ""
+    base, variable = PROVIDERS[provider]
+    return base, os.environ.get(variable, "").strip()
 
 
 def enabled() -> bool:
-    return bool(api_key())
+    return bool(_connection()[1])
 
 
 def _media_from_tweet(t: dict) -> list:
@@ -82,10 +88,11 @@ def _post_from_tweet(t: dict, source_query="", source_type="search",
 
 
 def _get(path: str, params: dict):
-    if not enabled():
+    base, key = _connection()
+    if not key:
         return None
-    return get_json(f"{BASE}/{path}", params=params,
-                    headers={"X-API-Key": api_key()})
+    return get_json(f"{base}/{path}", params=params,
+                    headers={"X-API-Key": key}, allow_redirects=False)
 
 
 def search(query: str, limit: int = 20, source_game=None, source_label=None) -> list:

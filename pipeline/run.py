@@ -10,7 +10,7 @@ Steps:
        keyless); propless games then filled from Bovada -> Underdog
        (both keyless, per-sport config blocks)
     2. Build social search queries from the slate
-    3. Fetch posts: Reddit + Bluesky (free) + twitterapi.io (optional)
+    3. Fetch posts: Reddit + Bluesky (free) + X timelines (optional)
     4. Match posts to games/props, aggregate sentiment, build alerts
 
 Outputs under data/<sport>/:
@@ -170,7 +170,7 @@ def fetch_social(cfg, game_data: dict, max_search_queries: int = 30) -> list:
         posts.extend(timeline_cache.fetch_timelines(
             tracked, ROOT / "data" / "_shared" / "timeline_cache.json"))
     else:
-        log.info("Twitter source skipped (no TWITTERAPI_IO_KEY)")
+        log.info("Twitter source skipped (no key for configured provider)")
 
     return dedupe_posts(posts)
 
