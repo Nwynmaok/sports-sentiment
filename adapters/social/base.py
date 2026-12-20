@@ -44,20 +44,22 @@ def make_post(id="", user="", user_display="", user_followers=0,
     }
 
 
-def get_json(url, params=None, headers=None, retries=3, backoff=2.0, timeout=20):
+def get_json(url, params=None, headers=None, retries=3, backoff=2.0, timeout=20, *,
+             allow_redirects=True):
     """GET with retry/backoff; returns parsed JSON or None."""
     hdrs = {"User-Agent": USER_AGENT}
     if headers:
         hdrs.update(headers)
     for attempt in range(retries):
         try:
-            r = requests.get(url, params=params, headers=hdrs, timeout=timeout)
+            r = requests.get(url, params=params, headers=hdrs, timeout=timeout,
+                             allow_redirects=allow_redirects)
             if r.status_code == 429:
                 wait = backoff * (attempt + 1)
                 log.warning(f"429 from {url}, waiting {wait:.0f}s")
                 time.sleep(wait)
                 continue
-            if not r.ok:
+            if not r.ok or r.is_redirect:
                 log.warning(f"{r.status_code} from {url}")
                 return None
             return r.json()

@@ -15,7 +15,12 @@ The Odds API and Apify dependencies are gone. Sources are now:
 | Odds/lines | ESPN hidden API (keyless) | SportsGameOdds (props, free tier key) |
 | Prediction markets | Polymarket + Kalshi public APIs (keyless) | — |
 | +EV model | Historical results via ESPN (keyless, incremental) | — |
-| Social | Reddit (script app)*, Bluesky (app password), 4chan /sp/ (keyless), YouTube (free key), Telegram channels (free MTProto app), Threads (Meta app, 500 searches/7d) | twitterapi.io (~$0.15/1K tweets) |
+| Social | Reddit (script app)*, Bluesky (app password), 4chan /sp/ (keyless), YouTube (free key), Telegram channels (free MTProto app), Threads (Meta app, 500 searches/7d) | Optional X timeline reads |
+
+[TwitterAPI.io has shut down](https://twitterapi.io/). To resume paid tracked-account
+reads, set `X_DATA_PROVIDER=blipbird` and `BLIPBIRD_API_KEY`. The API bills returned
+pages before the local limit and cache deduplication. Omit both settings to retain
+the legacy `TWITTERAPI_IO_KEY` path, or leave X keys unset to skip X entirely.
 
 \* Reddit requires manual approval since the Nov 2025 Responsible Builder
 Policy — apply via the Developer Support form; the adapter stays dormant
